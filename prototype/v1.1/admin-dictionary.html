@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据字典 / 参数 · 社区牙科诊所</title>
+<style>
+:root{
+  --bg:#F6F8FA;
+  --surface:#FFFFFF;
+  --surface-2:#FBFCFD;
+  --primary:#4F7C96;
+  --primary-600:#3E687F;
+  --primary-soft:#EAF2F6;
+  --secondary:#5E9A8E;
+  --secondary-soft:#E8F2EF;
+  --text:#24313B;
+  --muted:#6F7E8A;
+  --border:#E2E8ED;
+  --border-strong:#D2DCE3;
+  --success:#4F8C72;
+  --success-soft:#EAF3EE;
+  --warning:#C69A5A;
+  --warning-soft:#FAF1E4;
+  --danger:#C46868;
+  --danger-soft:#F8E9E9;
+  --info:#5B84A8;
+  --info-soft:#EAF0F5;
+  --shadow:0 10px 30px rgba(31,45,55,.06);
+  --shadow-sm:0 4px 14px rgba(31,45,55,.05);
+  --radius:12px;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit}
+a{color:inherit;text-decoration:none}
+button,a,select{ -webkit-tap-highlight-color: transparent; }
+
+/* ---------- Typography / utilities ---------- */
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.strong{font-weight:600}
+.text-right{text-align:right}
+.flex{display:flex}
+.items-center{align-items:center}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.gap-6{gap:6px}.gap-8{gap:8px}.gap-10{gap:10px}.gap-12{gap:12px}.gap-16{gap:16px}
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mt-20{margin-top:20px}.mt-24{margin-top:24px}
+.w-full{width:100%}
+.nowrap{white-space:nowrap}
+
+/* ---------- App shell ---------- */
+.app{min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:60;
+  height:56px;
+  display:flex;align-items:center;gap:14px;
+  padding:0 20px;
+  background:rgba(255,255,255,.94);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:170px}
+.brand-mark{
+  width:30px;height:30px;border-radius:9px;
+  display:grid;place-items:center;
+  background:var(--primary);color:#fff;font-weight:700;font-size:14px;
+  box-shadow:0 4px 12px rgba(79,124,150,.22);
+}
+.clinic-name{display:block;font-size:14px;font-weight:700;line-height:1.25;letter-spacing:.01em}
+.brand-sub{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.role-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  height:26px;padding:0 10px;border-radius:999px;
+  background:var(--primary-soft);color:var(--primary-600);
+  font-size:11.5px;font-weight:600;white-space:nowrap;
+}
+.role-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.search-trigger{
+  width:238px;height:34px;border:1px solid var(--border);border-radius:999px;
+  background:var(--bg);color:var(--muted);
+  display:flex;align-items:center;gap:8px;padding:0 12px;
+  cursor:pointer;font-size:12px;text-align:left;
+}
+.search-trigger:hover{border-color:var(--border-strong);background:#fff}
+.search-trigger svg{width:15px;height:15px;flex:none}
+.icon-btn{
+  position:relative;width:34px;height:34px;border:1px solid var(--border);border-radius:10px;
+  display:grid;place-items:center;background:#fff;color:#51616D;cursor:pointer;
+}
+.icon-btn:hover{border-color:var(--border-strong);background:var(--surface-2);color:var(--text)}
+.icon-btn svg{width:16px;height:16px}
+.badge{
+  position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:999px;background:var(--danger);color:#fff;
+  font-size:9.5px;line-height:16px;text-align:center;font-weight:700;
+}
+.role-select{
+  height:34px;border:1px solid var(--border);border-radius:10px;
+  padding:0 8px;background:#fff;color:var(--text);font-size:12px;outline:none;
+}
+.avatar{
+  width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  background:var(--secondary-soft);color:#3E7C70;font-size:12px;font-weight:700;
+  border:1px solid #d7e8e3;
+}
+.shell{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.sidebar{
+  position:sticky;top:56px;align-self:start;
+  height:calc(100vh - 56px);overflow:auto;
+  padding:14px 12px 20px;
+  background:rgba(255,255,255,.72);
+  border-right:1px solid var(--border);
+}
+.nav-group-title{
+  padding:8px 10px 6px;font-size:10.5px;color:var(--muted);
+  letter-spacing:.12em;text-transform:uppercase;font-weight:600;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  min-height:38px;padding:0 10px;margin-bottom:4px;
+  border-radius:10px;color:#4B5A66;font-size:13px;
+  transition:background .15s,color .15s;
+}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--primary-soft);color:var(--primary-600);font-weight:700}
+.nav-icon{width:18px;height:18px;display:grid;place-items:center;flex:none;opacity:.9}
+.nav-icon svg{width:16px;height:16px}
+.side-note{
+  margin-top:22px;padding:12px;border:1px solid var(--border);border-radius:10px;
+  background:#fff;color:var(--muted);font-size:11.5px;line-height:1.55;
+}
+.side-note b{display:block;color:var(--text);font-size:12px;margin-bottom:3px}
+.content{
+  min-width:0;padding:24px 28px 48px;max-width:1560px;width:100%;margin:0 auto;
+}
+
+/* ---------- Page header ---------- */
+.page-head{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:18px;
+  margin-bottom:20px;flex-wrap:wrap;
+}
+.eyebrow{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--primary);font-weight:700}
+h1{font-size:24px;line-height:1.25;margin:5px 0 6px;letter-spacing:-.02em}
+.page-desc{font-size:12.5px;color:var(--muted);line-height:1.65;max-width:760px;margin:0}
+.head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--border);
+  background:#fff;color:var(--text);font-size:12.5px;font-weight:500;
+  cursor:pointer;white-space:nowrap;transition:all .15s;
+}
+.btn:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-600);border-color:var(--primary-600)}
+.btn.secondary{background:var(--secondary-soft);border-color:transparent;color:#3F7A6D}
+.btn.secondary:hover{background:#dfeee9}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--bg);color:var(--text)}
+.btn.danger{background:var(--danger-soft);border-color:transparent;color:#A54F4F}
+.btn.danger:hover{background:#f4dddd}
+.btn.small{height:30px;padding:0 9px;font-size:11.5px;border-radius:8px}
+.btn.icon-only{width:34px;padding:0}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- Cards / grid ---------- */
+.cols-2,.cols-3,.cols-4{display:grid;gap:16px}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.span-2{grid-column:span 2}.span-3{grid-column:span 3}.span-4{grid-column:span 4}
+.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-7{grid-column:span 7}
+.span-8{grid-column:span 8}.span-9{grid-column:span 9}.span-12{grid-column:span 12}
+.layout-2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px}
+.layout-2.wide-left{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.layout-2.wide-right{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:18px 20px;min-width:0;
+}
+.card.flush{padding:0;overflow:hidden}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card-title{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-title .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);display:inline-block}
+.card-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.card-link{font-size:11.5px;color:var(--primary);font-weight:600;white-space:nowrap}
+.card-link:hover{text-decoration:underline}
+
+/* ---------- Stats ---------- */
+.stat-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 18px;box-shadow:var(--shadow-sm);min-width:0;
+}
+.stat-label{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.stat-value{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:6px 0 4px;color:var(--text)}
+.stat-value small{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}
+.stat-meta{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.up{color:var(--success);font-weight:600}
+.down{color:var(--danger);font-weight:600}
+
+/* ---------- Chips / tags ---------- */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;height:23px;padding:0 8px;
+  border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;
+  background:#EEF2F5;color:#647480;
+}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.chip.primary{background:var(--primary-soft);color:var(--primary-600)}
+.chip.info{background:var(--info-soft);color:#4A7091}
+.chip.success{background:var(--success-soft);color:#3F7A62}
+.chip.warning{background:var(--warning-soft);color:#936B31}
+.chip.danger{background:var(--danger-soft);color:#A54F4F}
+.chip.neutral{background:#EEF2F5;color:#647480}
+.chip.teal{background:var(--secondary-soft);color:#3F7A6D}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ---------- Tables ---------- */
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:10px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{
+  text-align:left;font-size:11px;font-weight:700;color:var(--muted);
+  background:#F8FAFC;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;
+}
+td{padding:11px 12px;border-bottom:1px solid #EEF2F5;vertical-align:middle;color:#34424D}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FBFCFD}
+th:last-child,td:last-child{text-align:right}
+td .cell-main{display:block;font-weight:600;color:var(--text)}
+td .cell-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.table-compact td,.table-compact th{padding:8px 10px}
+.patient-cell{display:flex;align-items:center;gap:8px;min-width:130px}
+.avatar-sm{
+  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:var(--primary-soft);color:var(--primary-600);font-size:11px;font-weight:700;flex:none;
+}
+.avatar-sm.teal{background:var(--secondary-soft);color:#3F7A6D}
+.avatar-sm.warn{background:var(--warning-soft);color:#936B31}
+
+/* ---------- Inputs / toolbars ---------- */
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.input,.select,textarea.input{
+  height:34px;border:1px solid var(--border);border-radius:9px;padding:0 10px;
+  background:#fff;color:var(--text);font-size:12px;outline:none;min-width:0;
+}
+textarea.input{height:auto;padding:9px 10px;resize:vertical;min-height:76px;line-height:1.55}
+.input:focus,.select:focus,textarea.input:focus{border-color:#A6BDCA;box-shadow:0 0 0 3px rgba(79,124,150,.12)}
+.input::placeholder,textarea.input::placeholder{color:#A2AFB9}
+.toolbar .input{width:190px}
+.toolbar .select{width:auto}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.form-grid .full{grid-column:1/-1}
+.field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field .input,.field .select,.field textarea.input{width:100%}
+.field .hint{font-size:11px;color:var(--muted);margin-top:4px}
+.required{color:var(--danger);margin-left:2px}
+
+/* ---------- Banners / empty / state ---------- */
+.banner{
+  display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:10px;
+  background:var(--info-soft);border:1px solid #D9E6EE;color:#395D7A;
+  font-size:12px;line-height:1.55;
+}
+.banner.warning{background:var(--warning-soft);border-color:#F0E0C8;color:#8A6530}
+.banner.danger{background:var(--danger-soft);border-color:#F0D3D3;color:#8F4545}
+.banner.success{background:var(--success-soft);border-color:#D6E8DD;color:#3F7058}
+.banner b{font-weight:700}
+.banner .banner-icon{flex:none;font-weight:700}
+.state-panel{
+  display:none;max-width:560px;margin:54px auto;text-align:center;
+  background:#fff;border:1px solid var(--border);border-radius:16px;padding:34px 30px;
+  box-shadow:var(--shadow);
+}
+.state-panel .state-icon{
+  width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
+  background:var(--primary-soft);color:var(--primary-600);font-size:22px;font-weight:700;
+}
+.state-panel h2{font-size:18px;margin:0 0 6px}
+.state-panel p{font-size:12.5px;color:var(--muted);line-height:1.7;margin:0 auto 18px;max-width:420px}
+body[data-state="empty"] .page-body,
+body[data-state="no-permission"] .page-body,
+body[data-state="error"] .page-body,
+body[data-state="loading"] .page-body{display:none}
+body[data-state="normal"] .state-panel{display:none}
+body[data-state="empty"] .state-panel,
+body[data-state="no-permission"] .state-panel,
+body[data-state="error"] .state-panel,
+body[data-state="loading"] .state-panel{display:block}
+.spinner{
+  width:26px;height:26px;border:3px solid var(--primary-soft);border-top-color:var(--primary);
+  border-radius:50%;animation:spin 1s linear infinite;margin:0 auto;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Patient context bar ---------- */
+.patient-bar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 15px;border:1px solid var(--border);border-radius:12px;
+  background:#fff;box-shadow:var(--shadow-sm);margin-bottom:16px;
+}
+.avatar-lg{
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:var(--primary-soft);color:var(--primary-600);font-size:14px;font-weight:700;flex:none;
+}
+.patient-name{font-size:14px;font-weight:700}
+.patient-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.patient-bar .spacer{flex:1}
+
+/* ---------- Charts / bars ---------- */
+.bar-list{display:flex;flex-direction:column;gap:11px}
+.bar-row{display:grid;grid-template-columns:82px minmax(0,1fr) 56px;gap:10px;align-items:center}
+.bar-label{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:8px;border-radius:999px;background:#EDF2F5;overflow:hidden}
+.bar-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),#7DA3B8)}
+.bar-fill.teal{background:linear-gradient(90deg,var(--secondary),#8DBFB5)}
+.bar-value{font-size:11.5px;color:var(--text);font-weight:600;text-align:right}
+.mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mini-stat{padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:#FBFCFD}
+.mini-stat .ms-label{font-size:10.5px;color:var(--muted)}
+.mini-stat .ms-value{font-size:16px;font-weight:700;margin-top:3px}
+
+/* ---------- Lists / timeline ---------- */
+.list{display:flex;flex-direction:column;gap:2px}
+.list-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #EEF2F5}
+.list-item:last-child{border-bottom:none;padding-bottom:0}
+.list-item:first-child{padding-top:0}
+.list-main{min-width:0;flex:1}
+.list-title{display:block;font-size:12.5px;font-weight:600;color:var(--text);line-height:1.45}
+.list-desc{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.list-side{flex:none;text-align:right}
+.timeline{position:relative;padding-left:18px;display:flex;flex-direction:column;gap:14px}
+.timeline::before{content:"";position:absolute;left:4px;top:5px;bottom:5px;width:1px;background:var(--border)}
+.timeline-item{position:relative}
+.timeline-item::before{content:"";position:absolute;left:-17px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.timeline-title{font-size:12.5px;font-weight:600}
+.timeline-desc{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.timeline-time{font-size:10.5px;color:#9AA8B2;margin-top:2px}
+
+/* ---------- Tabs ---------- */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:16px;overflow:auto}
+.tab{
+  padding:9px 13px;border:0;border-bottom:2px solid transparent;background:transparent;
+  color:var(--muted);font-size:12.5px;cursor:pointer;white-space:nowrap;font-weight:500;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary-600);border-bottom-color:var(--primary);font-weight:700}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ---------- Tooth chart ---------- */
+.tooth-wrap{display:flex;flex-direction:column;gap:8px}
+.tooth-row-label{font-size:10.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.tooth-grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
+.tooth{
+  height:34px;border:1px solid var(--border);border-radius:7px 7px 10px 10px;background:#fff;
+  color:#6B7A86;font-size:9px;display:grid;place-items:center;cursor:pointer;padding:0;
+  transition:all .15s;
+}
+.tooth:hover{border-color:#AFC5D1;background:var(--primary-soft)}
+.tooth.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-600);font-weight:700;box-shadow:0 0 0 2px rgba(79,124,150,.1)}
+
+/* ---------- Chairs / schedule ---------- */
+.chair-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chair-card{border:1px solid var(--border);border-radius:10px;padding:10px;background:#FBFCFD}
+.chair-card.occupied{background:var(--primary-soft);border-color:#CFDFE9}
+.chair-title{font-size:11.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.chair-desc{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* ---------- Modals / drawers / toast ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:120;background:rgba(31,45,55,.28);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:min(600px,100%);max-height:86vh;background:#fff;border-radius:14px;overflow:hidden;
+  box-shadow:0 28px 70px rgba(31,45,55,.22);display:flex;flex-direction:column;
+}
+.modal-head{padding:15px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-title{font-size:14px;font-weight:700}
+.modal-body{padding:16px 18px;overflow:auto}
+.modal-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;background:var(--surface-2)}
+.modal-close{border:0;background:transparent;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;width:28px;height:28px;border-radius:8px}
+.modal-close:hover{background:var(--bg);color:var(--text)}
+.drawer-backdrop{position:fixed;inset:0;z-index:110;background:rgba(31,45,55,.22);display:none}
+.drawer-backdrop.open{display:block}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;z-index:115;width:min(500px,100%);
+  background:#fff;box-shadow:-20px 0 60px rgba(31,45,55,.16);
+  transform:translateX(102%);transition:transform .22s ease;display:flex;flex-direction:column;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.drawer-body{padding:18px;overflow:auto;flex:1}
+.drawer-foot{padding:13px 18px;border-top:1px solid var(--border);background:var(--surface-2);display:flex;justify-content:flex-end;gap:8px}
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,8px);z-index:200;
+  background:#24313B;color:#fff;font-size:12px;padding:10px 15px;border-radius:10px;
+  box-shadow:0 12px 30px rgba(31,45,55,.2);opacity:0;pointer-events:none;transition:all .2s;
+  max-width:90vw;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Demo state switch ---------- */
+.demo-state{
+  position:fixed;right:18px;bottom:18px;z-index:90;
+  display:flex;align-items:center;gap:4px;
+  padding:5px 6px;border:1px solid var(--border);border-radius:999px;
+  background:rgba(255,255,255,.94);box-shadow:var(--shadow-sm);backdrop-filter:blur(10px);
+  font-size:11px;color:var(--muted);
+}
+.demo-state .demo-label{padding:0 4px 0 6px;font-size:10.5px;color:#8B99A4}
+.demo-state button{
+  border:0;background:transparent;border-radius:999px;padding:5px 8px;font-size:11px;
+  color:var(--muted);cursor:pointer;
+}
+.demo-state button:hover{background:var(--bg);color:var(--text)}
+.demo-state button.active{background:var(--primary-soft);color:var(--primary-600);font-weight:700}
+
+/* ---------- Misc ---------- */
+.divider{height:1px;background:var(--border);margin:14px 0}
+.kv-list{display:flex;flex-direction:column;gap:8px}
+.kv-row{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+.kv-key{color:var(--muted)}
+.kv-val{color:var(--text);font-weight:500;text-align:right}
+.empty{text-align:center;padding:28px 16px;color:var(--muted);font-size:12px}
+.empty .empty-icon{width:44px;height:44px;border-radius:50%;background:var(--bg);display:grid;place-items:center;margin:0 auto 10px;font-size:18px;color:#8FA0AD}
+.dropzone{
+  border:1px dashed #C9D5DD;border-radius:12px;background:var(--surface-2);
+  padding:18px;text-align:center;color:var(--muted);font-size:12px;
+}
+.dropzone strong{color:var(--primary-600)}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F5}
+.switch-row:last-child{border-bottom:none}
+.switch{width:38px;height:22px;border-radius:999px;background:#D8E0E6;position:relative;border:0;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:all .15s}
+.switch.on{background:var(--secondary)}
+.switch.on::after{left:19px}
+.progress{height:7px;border-radius:999px;background:#EDF2F5;overflow:hidden}
+.progress > span{display:block;height:100%;border-radius:999px;background:var(--primary)}
+.progress.teal > span{background:var(--secondary)}
+.progress.warn > span{background:var(--warning)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1200px){
+  .cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layout-2,.layout-2.wide-left,.layout-2.wide-right{grid-template-columns:1fr}
+  .span-3,.span-4,.span-5,.span-6,.span-7,.span-8,.span-9{grid-column:auto}
+  .top-actions .search-trigger{width:170px}
+  .brand-sub{display:none}
+  .tooth-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media (max-width:1024px){
+  .shell{grid-template-columns:64px minmax(0,1fr)}
+  .sidebar{padding:12px 8px}
+  .nav-group-title,.sidebar .nav-label,.side-note{display:none}
+  .nav-item{justify-content:center;padding:0;height:44px}
+  .nav-icon{width:20px;height:20px}
+  .content{padding:18px 18px 42px}
+  .top-actions .search-trigger{width:34px;padding:0;justify-content:center}
+  .top-actions .search-trigger .search-label{display:none}
+  .topbar{padding:0 14px;gap:10px}
+  .brand{min-width:0}
+  .role-badge{display:none}
+  .cols-2{grid-template-columns:1fr}
+  .cols-3,.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form-grid{grid-template-columns:1fr}
+  .page-head{margin-bottom:16px}
+  h1{font-size:21px}
+}
+@media (max-width:760px){
+  .top-actions .role-select{max-width:104px}
+  .top-actions .icon-btn:nth-of-type(1){display:none}
+  .cols-3,.cols-4{grid-template-columns:1fr}
+  .content{padding:14px 12px 50px}
+  .card{padding:14px}
+  .page-head{align-items:flex-start}
+  .head-actions{width:100%}
+  .head-actions .btn{flex:1}
+  .bar-row{grid-template-columns:70px minmax(0,1fr) 48px}
+  .demo-state{right:8px;bottom:8px;padding:4px}
+  .demo-state .demo-label{display:none}
+}
+
+
+/* ---------- Role visual banner ---------- */
+.visual-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:22px;
+  padding:18px 24px;margin-bottom:16px;border:1px solid #DCE8ED;border-radius:14px;
+  background:linear-gradient(120deg,#F8FBFD 0%,#F1F7F4 100%);
+  box-shadow:0 4px 14px rgba(31,45,55,.04);overflow:hidden;position:relative;
+}
+.visual-copy{min-width:0;max-width:840px}
+.visual-kicker{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);font-weight:700}
+.visual-title{font-size:16px;font-weight:700;margin:4px 0 3px;color:var(--text)}
+.visual-desc{font-size:12px;color:var(--muted);line-height:1.6}
+.visual-art{flex:none;width:240px;display:flex;align-items:center;justify-content:flex-end}
+.visual-art svg{width:100%;height:auto;display:block}
+@media (max-width:1024px){.visual-art{width:190px}}
+@media (max-width:760px){.visual-banner{align-items:flex-start;flex-direction:column;gap:10px;padding:16px}.visual-art{width:220px;align-self:flex-end}}
+</style>
+</head>
+<body data-state="normal">
+<div class="app">
+
+<header class="topbar">
+  <a class="brand" href="admin.html">
+    <span class="brand-mark">齿</span>
+    <span>
+      <span class="clinic-name">社区牙科诊所</span>
+      <span class="brand-sub">内部多角色工作台 · V1.1</span>
+    </span>
+  </a>
+  <span class="role-badge">当前岗位 · 系统管理员</span>
+  <div class="top-actions">
+    
+    <button class="icon-btn" type="button" title="消息与待办" onclick="openModal('notifyModal')">
+      <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="badge">3</span>
+    </button>
+    <select class="role-select" id="roleSwitch" aria-label="演示岗位切换">
+      <option value="front">前台</option><option value="doctor">医生</option><option value="nurse">护士</option><option value="store">库管</option><option value="owner">负责人 / 财务</option><option value="admin" selected>系统管理员</option>
+    </select>
+    <a class="avatar" href="login.html" title="退出登录（演示）">管</a>
+  </div>
+</header>
+<div class="shell">
+
+<aside class="sidebar"><div class="nav-group-title">系统管理</div><a class="nav-item" href="admin.html"><span class="nav-icon"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"></circle><path d="M3 20a6 6 0 0 1 12 0M16 11a3 3 0 0 0 0-6M21 20a5 5 0 0 0-4-5"></path></svg></span><span class="nav-label">账号管理</span></a><a class="nav-item" href="admin-roles.html"><span class="nav-icon"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"></path><path d="M9 12l2 2 4-4"></path></svg></span><span class="nav-label">角色与权限</span></a><a class="nav-item" href="admin-security.html"><span class="nav-icon"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"></path><path d="M9 12l2 2 4-4"></path></svg></span><span class="nav-label">账号安全</span></a><a class="nav-item" href="admin-audit.html"><span class="nav-icon"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4M9 12h6M9 16h6"></path></svg></span><span class="nav-label">审计日志</span></a><a class="nav-item" href="admin-import.html"><span class="nav-icon"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"></path></svg></span><span class="nav-label">数据导入 / 导出</span></a><a class="nav-item" href="admin-backup.html"><span class="nav-icon"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path></svg></span><span class="nav-label">备份与恢复记录</span></a><a class="nav-item active" href="admin-dictionary.html"><span class="nav-icon"><svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"></path></svg></span><span class="nav-label">数据字典 / 参数</span></a><div class="side-note">
+    <b>一期演示</b>
+    单店自用 · 6 张牙椅<br>Mock 数据，仅用于界面演示
+  </div>
+</aside><main class="content">
+  <div class="page-body">
+<div class="page-head"><div><div class="eyebrow">SYSTEM ADMIN / 系统管理</div><h1>数据字典 / 参数</h1><p class="page-desc">系统管理 · 变更留版本；价格版本单独管理</p></div></div><div class="visual-banner"><div class="visual-copy"><div class="visual-kicker">SYSTEM ADMIN · 系统管理</div><div class="visual-title">账号有序，操作可查</div><div class="visual-desc">账号、角色权限、审计日志与数据导入导出集中管理，所有关键操作留痕。</div></div><div class="visual-art"><svg viewbox="0 0 280 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <rect x="26" y="22" width="108" height="78" rx="14" fill="#FFFFFF" stroke="#4F7C96" stroke-width="2"></rect>
+  <rect x="42" y="38" width="76" height="12" rx="4" fill="#EAF2F6"></rect><rect x="42" y="56" width="76" height="12" rx="4" fill="#EEF4F7"></rect><rect x="42" y="74" width="76" height="12" rx="4" fill="#EAF2F6"></rect>
+  <circle cx="52" cy="44" r="2.5" fill="#5E9A8E"></circle><circle cx="52" cy="62" r="2.5" fill="#5E9A8E"></circle><circle cx="52" cy="80" r="2.5" fill="#5E9A8E"></circle>
+  <path d="M196 22l46 18v28c0 24-18 38-46 44-28-6-46-20-46-44V40l46-18Z" fill="#FFFFFF" stroke="#4F7C96" stroke-width="2.2" stroke-linejoin="round"></path>
+  <path d="M178 62l13 13 24-26" stroke="#5E9A8E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+  <circle cx="166" cy="34" r="9" fill="#E8F2EF"></circle><path d="M166 29v10M161 34h10" stroke="#5E9A8E" stroke-width="2" stroke-linecap="round"></path>
+</svg></div></div><div class="card">
+  <div class="card-head"><div><div class="card-title"><span class="dot"></span>数据字典 / 参数</div><div class="card-sub">变更留版本；价格版本单独管理</div></div></div>
+  <div class="table-wrap">
+    <table class="table-compact">
+      <thead><tr><th>参数</th><th>当前值</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>预约时间粒度</td><td>15 分钟</td><td>与医生/牙椅资源日历冲突校验</td></tr>
+        <tr><td>取消 / 改约截止</td><td>24 小时</td><td>改约按新单计，原单保留</td></tr>
+        <tr><td>迟到标记</td><td>15 分钟</td><td>标记迟到，是否释放号源由诊所配置</td></tr>
+        <tr><td>复诊提醒</td><td>48h / 24h</td><td>站内待办；短信/微信为二期评估</td></tr>
+        <tr><td>免打扰时段</td><td>20:00–08:00</td><td>急诊/灭菌失败等紧急通知除外</td></tr>
+        <tr><td>退费 / 折扣审批阈值</td><td>≤500 / &gt;500 元</td><td>≤500 元前台发起、财务/负责人复核；&gt;500 元负责人审批</td></tr>
+        <tr><td>安全库存</td><td>近 4 周日均消耗 × 采购提前期 + 20% 缓冲</td><td>低于安全线生成采购建议待办</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="accountModal">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="accountModalTitle">新增账号</div><button class="modal-close" type="button" data-close-modal="accountModal">×</button></div>
+    <form id="accountForm">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>姓名 <span class="required">*</span></label><input class="input" placeholder="请输入姓名" id="accountName"></div>
+          <div class="field"><label>账号 <span class="required">*</span></label><input class="input" placeholder="登录账号" id="accountLogin"></div>
+          <div class="field"><label>默认岗位</label><select class="select" id="accountDefaultRole"><option>前台</option><option>医生</option><option>护士</option><option>库管</option><option>院长/财务</option><option>系统管理</option></select></div>
+          <div class="field"><label>权限角色</label><select class="select" id="accountRole"><option>前台</option><option>医生</option><option>护士</option><option>库管</option><option>财务/收银</option><option>诊所负责人</option><option>系统管理员</option></select></div>
+          <div class="field"><label>初始密码</label><input class="input" value="demo1234" id="accountPassword"></div>
+          <div class="field"><label>状态</label><select class="select" id="accountStatus"><option>启用</option><option>停用</option></select></div>
+        </div>
+        <div class="banner mt-12"><span class="banner-icon">i</span><span>一个账号可绑定多个权限角色；新增/变更角色需负责人审批；离职/调岗立即停用。</span></div>
+      </div>
+      <div class="modal-foot"><button class="btn" type="button" data-close-modal="accountModal">取消</button><button class="btn primary" type="submit">保存账号</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="roleMatrixModal">
+  <div class="modal" style="width:min(760px,100%)">
+    <div class="modal-head"><div class="modal-title">权限角色 — 功能范围</div><button class="modal-close" type="button" data-close-modal="roleMatrixModal">×</button></div>
+    <div class="modal-body">
+      <div class="table-wrap">
+        <table class="table-compact">
+          <thead><tr><th>角色</th><th>患者</th><th>预约</th><th>病历</th><th>收费</th><th>库存</th><th>报表/导出</th></tr></thead>
+          <tbody>
+            <tr><td>系统管理员</td><td>—（授权审计）</td><td>—</td><td>—</td><td>—</td><td>—</td><td>系统日志</td></tr>
+            <tr><td>诊所负责人</td><td>查看全量</td><td>查看全量</td><td>查看</td><td>审批/查看</td><td>查看/审批</td><td>查看/导出</td></tr>
+            <tr><td>财务/收银</td><td>查看脱敏</td><td>查看</td><td>—</td><td>收款/日结/复核</td><td>查看成本</td><td>财务报表</td></tr>
+            <tr><td>前台</td><td>新建/修改非临床</td><td>新建/改约/签到/回访</td><td>—</td><td>收款/发起退费</td><td>—</td><td>预约/收费汇总</td></tr>
+            <tr><td>医生</td><td>本人/授权患者</td><td>本人队列</td><td>新建/修改/签名</td><td>查看费用</td><td>查看使用</td><td>本人工作量</td></tr>
+            <tr><td>护士</td><td>最小必要</td><td>查看配台</td><td>护理记录/查看</td><td>—</td><td>领用/消耗/退库</td><td>护理/感控</td></tr>
+            <tr><td>库管</td><td>高值最小必要</td><td>—</td><td>—</td><td>查看采购/成本</td><td>入/出库/盘点/建议</td><td>库存报表</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="banner mt-12"><span class="banner-icon">i</span><span>权限变更需负责人审批；前端隐藏不能替代后端校验。</span></div>
+    </div>
+    <div class="modal-foot"><button class="btn primary" type="button" data-close-modal="roleMatrixModal">关闭</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="importModal">
+  <div class="modal" style="width:min(480px,100%)">
+    <div class="modal-head"><div class="modal-title">导入校验</div><button class="modal-close" type="button" data-close-modal="importModal">×</button></div>
+    <div class="modal-body">
+      <div class="kv-list">
+        <div class="kv-row"><span class="kv-key">文件</span><span class="kv-val">患者导入模板.xlsx</span></div>
+        <div class="kv-row"><span class="kv-key">总行数</span><span class="kv-val">128</span></div>
+        <div class="kv-row"><span class="kv-key">校验通过</span><span class="kv-val"><span class="chip success"><span class="dot"></span>126</span></span></div>
+        <div class="kv-row"><span class="kv-key">错误行</span><span class="kv-val"><span class="chip danger"><span class="dot"></span>2</span></span></div>
+      </div>
+      <div class="banner warning mt-12"><span class="banner-icon">!</span><span>错误行：手机号为空、证件号格式异常。修正后可重新导入；导入结果写入审计日志。</span></div>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close-modal="importModal">取消</button><button class="btn primary" type="button" onclick="closeModal('importModal');toast('已导入 126 行，错误行已跳过（演示）')">确认导入</button></div>
+  </div>
+</div>
+
+  </div>
+  
+<div class="state-panel" id="statePanel" aria-live="polite">
+  <div class="state-icon" id="stateIcon">!</div>
+  <h2 id="stateTitle">状态提示</h2>
+  <p id="stateDesc"></p>
+  <button class="btn primary" type="button" onclick="resetDemoData()">恢复演示数据</button>
+</div>
+</main>
+</div>
+</div>
+
+<div class="modal-backdrop" id="patientSearchModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">患者检索</div>
+      <button class="modal-close" type="button" data-close-modal="patientSearchModal">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="search-box">
+        <input class="input w-full" id="patientSearchInput" placeholder="输入姓名、手机或病历号" autocomplete="off">
+      </div>
+      <div class="list mt-12" id="patientSearchResults"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close-modal="patientSearchModal">关闭</button>
+      <a class="btn primary" href="patient.html">进入患者档案</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="notifyModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">消息与待办</div>
+      <button class="modal-close" type="button" data-close-modal="notifyModal">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="list" id="notifyList"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close-modal="notifyModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="width:min(460px,100%)">
+    <div class="modal-head">
+      <div class="modal-title" id="confirmTitle">确认操作</div>
+      <button class="modal-close" type="button" data-close-modal="confirmModal">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="muted" id="confirmText" style="margin:0;line-height:1.7;font-size:12.5px"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close-modal="confirmModal">取消</button>
+      <button class="btn primary" type="button" id="confirmOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="appDrawer" aria-label="详情抽屉">
+  <div class="drawer-head">
+    <div class="modal-title" id="drawerTitle">详情</div>
+    <button class="modal-close" type="button" data-close-drawer>×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <button class="btn" type="button" data-close-drawer>关闭</button>
+  </div>
+</aside>
+
+<div class="demo-state" aria-label="演示状态切换">
+  <span class="demo-label">演示状态</span>
+  <button type="button" data-demo-state="normal">正常</button>
+  <button type="button" data-demo-state="empty">空状态</button>
+  <button type="button" data-demo-state="no-permission">无权限</button>
+  <button type="button" data-demo-state="error">异常</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script><script>window.PAGE_STATE = {"empty": {"icon": "○", "title": "当前功能暂无数据", "desc": "当前功能暂无可显示的数据。"}, "no-permission": {"icon": "!", "title": "无权限操作当前功能", "desc": "当前账号无权访问该功能。"}, "error": {"icon": "!", "title": "当前功能加载异常", "desc": "当前功能暂时无法加载，请稍后重试。"}};</script>
+<script>
+(function(){
+  'use strict';
+
+  const ROLE_TARGETS = {
+    front: 'front-desk.html',
+    doctor: 'doctor.html',
+    nurse: 'nurse.html',
+    store: 'storekeeper.html',
+    owner: 'owner-finance.html',
+    admin: 'admin.html'
+  };
+
+  let toastTimer = null;
+  let confirmCallback = null;
+
+  window.$ = function(sel, root){ return (root || document).querySelector(sel); };
+  window.$$ = function(sel, root){ return Array.from((root || document).querySelectorAll(sel)); };
+
+  window.toast = function(message){
+    const el = document.getElementById('toast');
+    if(!el) return;
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+  };
+
+  window.openModal = function(id){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.classList.add('open');
+  };
+
+  window.closeModal = function(id){
+    const el = document.getElementById(id);
+    if(el) el.classList.remove('open');
+  };
+
+  window.openDrawer = function(id){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.classList.add('open');
+    const backdrop = document.getElementById('drawerBackdrop');
+    if(backdrop) backdrop.classList.add('open');
+  };
+
+  window.closeDrawer = function(){
+    const el = document.getElementById('appDrawer');
+    if(el) el.classList.remove('open');
+    const backdrop = document.getElementById('drawerBackdrop');
+    if(backdrop) backdrop.classList.remove('open');
+  };
+
+  window.showConfirm = function(title, text, callback, okText){
+    const modal = document.getElementById('confirmModal');
+    if(!modal){ if(callback) callback(); return; }
+    document.getElementById('confirmTitle').textContent = title || '确认操作';
+    document.getElementById('confirmText').textContent = text || '请确认是否继续。';
+    const ok = document.getElementById('confirmOk');
+    ok.textContent = okText || '确认';
+    confirmCallback = callback || null;
+    modal.classList.add('open');
+  };
+
+  window.applyState = function(state){
+    const allowed = ['normal','empty','loading','error','no-permission'];
+    state = allowed.includes(state) ? state : 'normal';
+    document.body.dataset.state = state;
+    $$('[data-demo-state]').forEach(function(btn){
+      btn.classList.toggle('active', btn.dataset.demoState === state);
+    });
+    const url = new URL(window.location.href);
+    if(state === 'normal') url.searchParams.delete('state');
+    else url.searchParams.set('state', state);
+    try{ window.history.replaceState(null, '', url.toString()); }catch(e){}
+
+    const panel = document.getElementById('statePanel');
+    if(!panel) return;
+    if(state === 'normal'){ panel.style.display = 'none'; return; }
+    const conf = (window.PAGE_STATE && window.PAGE_STATE[state]) || {
+      icon: '!',
+      title: '当前状态不可用',
+      desc: '请恢复演示数据后重试。'
+    };
+    const icon = document.getElementById('stateIcon');
+    const title = document.getElementById('stateTitle');
+    const desc = document.getElementById('stateDesc');
+    if(state === 'loading'){
+      icon.innerHTML = '<span class="spinner"></span>';
+    }else{
+      icon.textContent = conf.icon || '!';
+    }
+    title.textContent = conf.title || '状态提示';
+    desc.textContent = conf.desc || '';
+    panel.style.display = 'block';
+  };
+
+  function closeAllOverlays(){
+    $$('.modal-backdrop.open').forEach(function(el){ el.classList.remove('open'); });
+    closeDrawer();
+  }
+
+  function filterPatients(){
+    const input = document.getElementById('patientSearchInput');
+    if(!input) return;
+    const q = input.value.trim().toLowerCase();
+    $$('.patient-result').forEach(function(item){
+      const text = (item.dataset.search || item.textContent || '').toLowerCase();
+      item.style.display = (!q || text.includes(q)) ? '' : 'none';
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    const backdrop = e.target.closest('.modal-backdrop');
+    if(backdrop && e.target === backdrop) backdrop.classList.remove('open');
+    const drawerBackdrop = e.target.closest('#drawerBackdrop');
+    if(drawerBackdrop) closeDrawer();
+    const closeBtn = e.target.closest('[data-close-modal]');
+    if(closeBtn){ closeModal(closeBtn.dataset.closeModal); }
+    const closeDrawerBtn = e.target.closest('[data-close-drawer]');
+    if(closeDrawerBtn){ closeDrawer(); }
+    const stateBtn = e.target.closest('[data-demo-state]');
+    if(stateBtn){ applyState(stateBtn.dataset.demoState); }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      $$('.modal-backdrop.open').forEach(function(el){ el.classList.remove('open'); });
+      closeDrawer();
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const params = new URLSearchParams(window.location.search);
+    applyState(params.get('state') || 'normal');
+
+    const roleSwitch = document.getElementById('roleSwitch');
+    if(roleSwitch){
+      roleSwitch.addEventListener('change', function(){
+        const target = ROLE_TARGETS[roleSwitch.value];
+        if(target) window.location.href = target;
+      });
+    }
+
+    const confirmOk = document.getElementById('confirmOk');
+    if(confirmOk){
+      confirmOk.addEventListener('click', function(){
+        const cb = confirmCallback;
+        confirmCallback = null;
+        const modal = document.getElementById('confirmModal');
+        if(modal) modal.classList.remove('open');
+        if(cb) cb();
+      });
+    }
+
+    const searchInput = document.getElementById('patientSearchInput');
+    if(searchInput){
+      searchInput.addEventListener('input', filterPatients);
+    }
+
+    if(window.initPage){
+      try{ window.initPage(); }catch(err){ console.error(err); }
+    }
+  });
+})();
+
+</script>
+<script>
+let editingAccount = null;
+
+function setSelectValue(id, value){
+  const select = document.getElementById(id);
+  if(!select) return;
+  const aliases = { '财务/收银': '院长/财务', '负责人': '院长/财务' };
+  const target = aliases[value] || value;
+  Array.prototype.forEach.call(select.options, function(option){
+    if(option.text.trim() === target || option.value === target) select.value = option.value;
+  });
+}
+
+function editAccount(btn){
+  const row = btn.closest('tr');
+  if(!row) return;
+  editingAccount = row.getAttribute('data-account');
+  const title = document.getElementById('accountModalTitle');
+  if(title) title.textContent = '编辑账号';
+  const nameEl = row.querySelector('.cell-main');
+  const cells = row.querySelectorAll('td');
+  const roleChip = cells[2] ? cells[2].querySelector('.chip') : null;
+  const statusChip = cells[3] ? cells[3].querySelector('.chip') : null;
+  const nameInput = document.getElementById('accountName');
+  const loginInput = document.getElementById('accountLogin');
+  if(nameInput) nameInput.value = nameEl ? nameEl.textContent.trim() : '';
+  if(loginInput){ loginInput.value = editingAccount; loginInput.readOnly = true; }
+  setSelectValue('accountDefaultRole', cells[1] ? cells[1].textContent.trim() : '');
+  setSelectValue('accountRole', roleChip ? roleChip.textContent.trim() : '');
+  setSelectValue('accountStatus', statusChip ? statusChip.textContent.trim() : '启用');
+  openModal('accountModal');
+}
+
+function openNewAccount(){
+  editingAccount = null;
+  const title = document.getElementById('accountModalTitle');
+  if(title) title.textContent = '新增账号';
+  const loginInput = document.getElementById('accountLogin');
+  if(loginInput) loginInput.readOnly = false;
+  const form = document.getElementById('accountForm');
+  if(form) form.reset();
+  openModal('accountModal');
+}
+
+document.getElementById('accountForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const loginInput = document.getElementById('accountLogin');
+  const login = (loginInput ? loginInput.value : '').trim() || editingAccount;
+  if(!login){ toast('请输入账号（演示）'); return; }
+  const nameInput = document.getElementById('accountName');
+  const defaultRole = document.getElementById('accountDefaultRole');
+  const role = document.getElementById('accountRole');
+  const status = document.getElementById('accountStatus');
+  if(window.ClinicState){
+    ClinicState.setAccount(editingAccount || login, {
+      name: nameInput && nameInput.value.trim() ? nameInput.value.trim() : login,
+      defaultRole: defaultRole ? defaultRole.value : '',
+      role: role ? role.value : '',
+      status: status ? status.value : '启用'
+    });
+  }
+  if(window.ClinicData) ClinicData.refresh();
+  closeModal('accountModal');
+  toast('账号已保存（演示）· 角色变更需负责人审批');
+});
+
+</script>
+</body>
+</html>
