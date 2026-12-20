@@ -549,23 +549,23 @@ body[data-state="loading"] .state-panel{display:block}
   </div>
   <div class="head-actions">
     <button class="btn" type="button" onclick="history.back()">返回上一页</button><button class="btn" type="button" onclick="toast('已进入编辑状态（演示）')">编辑资料</button>
-    <button class="btn primary" type="button" onclick="switchPatientTab('merge')">合并档案</button>
+    <button class="btn primary" type="button" onclick="switchPatientTab('merge')" id="patientMergeButton">合并档案</button>
   </div>
 </div>
 
 <div class="patient-bar">
-  <span class="avatar-lg">林</span>
+  <span class="avatar-lg" id="patientHeaderAvatar">林</span>
   <div>
-    <div class="patient-name">林芳 <span class="chip danger" style="vertical-align:middle"><span class="dot"></span>青霉素过敏</span></div>
-    <div class="patient-meta">女 · 34岁 · 138****1234 · 证件 310***********1234 · 病历号 P20261218-001</div>
+    <div class="patient-name" id="patientHeaderName">林芳 <span class="chip danger" style="vertical-align:middle"><span class="dot"></span>青霉素过敏</span></div>
+    <div class="patient-meta" id="patientHeaderMeta">女 · 34岁 · 138****1234 · 证件 310***********1234 · 病历号 P20261218-001</div>
   </div>
   <div class="spacer"></div>
-  <span class="chip success"><span class="dot"></span>知情同意已签署</span>
-  <span class="chip info"><span class="dot"></span>首次就诊 2026-12-18</span>
-  <button class="btn small" type="button" onclick="toast('请从医生工作台查看病历（演示）')">查看病历</button>
+  <span class="chip success" id="patientHeaderConsent"><span class="dot"></span>知情同意已签署</span>
+  <span class="chip info" id="patientHeaderVisit"><span class="dot"></span>首次就诊 2026-12-18</span>
+  <button class="btn small" type="button" onclick="toast('请从医生工作台查看病历（演示）')" id="patientHeaderViewRecord">查看病历</button>
 </div>
 
-<div class="tabs" id="patientTabs">
+<div class="banner mt-12" id="patientProfileNotice" style="display:none"><span class="banner-icon">i</span><span id="patientProfileNoticeText"></span></div><div class="tabs" id="patientTabs">
   <button class="tab active" type="button" data-tab="basic">基本信息</button>
   <button class="tab" type="button" data-tab="consent">同意与偏好</button>
   <button class="tab" type="button" data-tab="visits">就诊与病历</button>
@@ -582,21 +582,21 @@ body[data-state="loading"] .state-panel{display:block}
         <button class="btn small primary" type="button" onclick="toast('患者基本信息已保存（演示）')">保存修改</button>
       </div>
       <div class="form-grid">
-        <div class="field"><label>姓名 <span class="required">*</span></label><input class="input" value="林芳"></div>
-        <div class="field"><label>手机 <span class="required">*</span></label><input class="input" value="13812341234"></div>
-        <div class="field"><label>证件号</label><input class="input" value="310***********1234" disabled></div>
-        <div class="field"><label>出生日期</label><input class="input" type="date" value="1992-03-12"></div>
-        <div class="field"><label>性别</label><select class="select w-full"><option>女</option><option>男</option><option>其他</option></select></div>
-        <div class="field"><label>责任医生</label><select class="select w-full"><option>张医生</option><option>李医生</option><option>王医生</option></select></div>
-        <div class="field full"><label>地址</label><input class="input" value="上海市浦东新区 · 演示地址"></div>
-        <div class="field"><label>紧急联系人</label><input class="input" value="林先生 · 139****2201"></div>
-        <div class="field"><label>监护人</label><input class="input" placeholder="未成年人填写"></div>
-        <div class="field full"><label>沟通偏好</label><select class="select w-full"><option>电话优先</option><option>短信</option><option>微信</option></select></div>
+        <div class="field"><label>姓名 <span class="required">*</span></label><input class="input" value="林芳" id="patientFormName"></div>
+        <div class="field"><label>手机 <span class="required">*</span></label><input class="input" value="13812341234" id="patientFormPhone"></div>
+        <div class="field"><label>证件号</label><input class="input" value="310***********1234" disabled id="patientFormIdNumber"></div>
+        <div class="field"><label>出生日期</label><input class="input" type="date" value="1992-03-12" id="patientFormBirthday"></div>
+        <div class="field"><label>性别</label><select class="select w-full" id="patientFormGender"><option>女</option><option>男</option><option>其他</option></select></div>
+        <div class="field"><label>责任医生</label><select class="select w-full" id="patientFormDoctor"><option>张医生</option><option>李医生</option><option>王医生</option></select></div>
+        <div class="field full"><label>地址</label><input class="input" value="上海市浦东新区 · 演示地址" id="patientFormAddress"></div>
+        <div class="field"><label>紧急联系人</label><input class="input" value="林先生 · 139****2201" id="patientFormEmergency"></div>
+        <div class="field"><label>监护人</label><input class="input" placeholder="未成年人填写" id="patientFormGuardian"></div>
+        <div class="field full"><label>沟通偏好</label><select class="select w-full" id="patientFormCommunication"><option>电话优先</option><option>短信</option><option>微信</option></select></div>
       </div>
       <div class="banner mt-12"><span class="banner-icon">i</span><span>手机号允许重复（家庭共用/儿童无手机）；重复档案通过合并流程处理。</span></div>
     </div>
 
-    <div class="stack">
+    <div class="stack" id="patientOverviewStack">
       <div class="card">
         <div class="card-head"><div><div class="card-title"><span class="dot"></span>档案概况</div><div class="card-sub">风险与状态</div></div></div>
         <div class="kv-list">

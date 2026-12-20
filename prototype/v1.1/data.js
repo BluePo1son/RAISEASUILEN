@@ -25,6 +25,28 @@
         visit: '复诊回访待办', tag: '待回访', tagClass: 'warning'
       }
     ],
+    appointments: [
+      {
+        id: 'AP-20261218-001', date: '2026-12-18', start: '09:00', end: '09:40',
+        patient: '林芳', patientId: 'P20261218-001', doctor: '张医生', nurse: '陈护士',
+        chair: '2号牙椅', treatment: '初诊', status: '已确认', source: '现场'
+      },
+      {
+        id: 'AP-20261218-002', date: '2026-12-18', start: '10:00', end: '10:30',
+        patient: '周明', patientId: 'P20261218-002', doctor: '李医生', nurse: '赵护士',
+        chair: '1号牙椅', treatment: '复诊', status: '候诊', source: '现场'
+      },
+      {
+        id: 'AP-20261218-003', date: '2026-12-18', start: '14:00', end: '14:30',
+        patient: '陈小雨', patientId: 'P20261218-003', doctor: '王医生', nurse: '陈护士',
+        chair: '3号牙椅', treatment: '儿童牙科', status: '待确认', source: '现场'
+      },
+      {
+        id: 'AP-20261218-004', date: '2026-12-18', start: '15:30', end: '16:00',
+        patient: '吴阿姨', patientId: 'P20261218-004', doctor: '李医生', nurse: '赵护士',
+        chair: '1号牙椅', treatment: '复诊', status: '已确认', source: '现场'
+      }
+    ],
     prices: [
       { code: 'JC-001', name: '初诊口腔检查', category: '检查', unit: '次', standard: '¥30', minimum: '¥20' },
       { code: 'YF-001', name: '全口洁牙（超声波+抛光）', category: '预防', unit: '次', standard: '¥200', minimum: '¥150' },
@@ -218,6 +240,104 @@
     setApproval: function (id, status) { patchState('approvals', id, status); },
     setRecord: function (patient, status) { patchState('records', patient, status); },
     setPlan: function (patient, status) { patchState('plans', patient, status); },
+    addPatient: function (data) {
+      var state = readState();
+      var list = Array.isArray(state.patients) ? state.patients : [];
+      var rawPhone = String(data.phoneRaw || data.phone || '').replace(/\D/g, '');
+      var name = data.name || '未命名患者';
+      var id = nextPatientId(state);
+      var patient = Object.assign({
+        id: id,
+        name: name,
+        initial: name.slice(0, 1),
+        avatar: '',
+        gender: data.gender || '未填',
+        age: data.age || (data.birthday ? ageFromBirthday(data.birthday) : ''),
+        phone: maskPhone(rawPhone),
+        searchPhone: rawPhone,
+        visit: data.visit || '新建档案 · 待就诊',
+        tag: data.tag || '新建档案',
+        tagClass: data.tagClass || 'info'
+      }, data || {});
+      patient.id = id;
+      patient.phone = maskPhone(rawPhone);
+      patient.searchPhone = rawPhone;
+      list.push(patient);
+      state.patients = list;
+      state.updatedAt = new Date().toISOString();
+      commit(state);
+      return patient;
+    },
+    createAppointment: function (data) {
+      var state = readState();
+      var list = Array.isArray(state.appointmentRecords) ? state.appointmentRecords : [];
+      var record = Object.assign({
+        id: nextAppointmentId(state),
+        status: '待确认',
+        source: '前台新建',
+        createdAt: new Date().toISOString()
+      }, data || {});
+      list.push(record);
+      state.appointmentRecords = list;
+      state.updatedAt = new Date().toISOString();
+      commit(state);
+      return record;
+    },
+    setAppointmentStatus: function (id, patient, status) {
+      var state = readState();
+      state.appointmentOverrides = state.appointmentOverrides || {};
+      state.appointmentOverrides[id] = Object.assign({}, state.appointmentOverrides[id] || {}, { status: status });
+      if (patient) {
+        state.appointments = state.appointments || {};
+        state.appointments[patient] = status;
+      }
+      state.updatedAt = new Date().toISOString();
+      commit(state);
+    },
+    rescheduleAppointment: function (id, data) {
+      var original = getAppointmentList().filter(function (item) { return item.id === id; })[0];
+      if (!original) return null;
+      var state = readState();
+      var list = Array.isArray(state.appointmentRecords) ? state.appointmentRecords : [];
+      var record = Object.assign({}, data || {}, {
+        id: nextAppointmentId(state),
+        patient: original.patient,
+        patientId: original.patientId,
+        status: '待确认',
+        source: '改约',
+        rescheduledFrom: id,
+        createdAt: new Date().toISOString()
+      });
+      list.push(record);
+      state.appointmentRecords = list;
+      state.appointmentOverrides = state.appointmentOverrides || {};
+      state.appointmentOverrides[id] = Object.assign({}, state.appointmentOverrides[id] || {}, {
+        status: '改约',
+        rescheduledTo: record.id,
+        rescheduledAt: new Date().toISOString()
+      });
+      state.appointments = state.appointments || {};
+      state.appointments[original.patient] = '待确认';
+      state.updatedAt = new Date().toISOString();
+      commit(state);
+      return record;
+    },
+    cancelAppointment: function (id, patient, reason) {
+      var target = getAppointmentList().filter(function (item) { return item.id === id; })[0];
+      var state = readState();
+      state.appointmentOverrides = state.appointmentOverrides || {};
+      state.appointmentOverrides[id] = Object.assign({}, state.appointmentOverrides[id] || {}, {
+        status: '取消',
+        cancelReason: reason || '前台取消'
+      });
+      var name = patient || (target ? target.patient : '');
+      if (name) {
+        state.appointments = state.appointments || {};
+        state.appointments[name] = '取消';
+      }
+      state.updatedAt = new Date().toISOString();
+      commit(state);
+    },
     setCharge: function (patient, amount, paymentChannel) {
       appendState('charges', {
         id: 'CHG-' + Date.now(),
@@ -326,6 +446,135 @@
     return (select && select.value) ? select.value : 'shared';
   }
 
+  function maskPhone(value) {
+    var digits = String(value == null ? '' : value).replace(/\D/g, '');
+    if (digits.length >= 7) return digits.slice(0, 3) + '****' + digits.slice(-4);
+    return value || '';
+  }
+
+  function ageFromBirthday(value) {
+    if (!value) return '';
+    var birth = new Date(value + 'T00:00:00');
+    if (isNaN(birth.getTime())) return '';
+    var now = new Date();
+    var age = now.getFullYear() - birth.getFullYear();
+    var m = now.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
+    return age >= 0 ? age : '';
+  }
+
+  function nextPatientId(state) {
+    var max = 0;
+    (window.MOCK.patients || []).concat(Array.isArray(state.patients) ? state.patients : []).forEach(function (patient) {
+      var match = String(patient.id || '').match(/(\d+)$/);
+      if (match) max = Math.max(max, Number(match[1]));
+    });
+    return 'P20261218-' + String(max + 1).padStart(3, '0');
+  }
+
+  function nextAppointmentId(state) {
+    var max = 0;
+    (window.MOCK.appointments || []).concat(Array.isArray(state.appointmentRecords) ? state.appointmentRecords : []).forEach(function (appointment) {
+      var match = String(appointment.id || '').match(/(\d+)$/);
+      if (match) max = Math.max(max, Number(match[1]));
+    });
+    return 'AP-20261218-' + String(max + 1).padStart(3, '0');
+  }
+
+  function getPatientList() {
+    var extra = ClinicState.get('patients', []);
+    if (!Array.isArray(extra)) extra = [];
+    return (window.MOCK.patients || []).concat(extra);
+  }
+
+  function toMinutes(value) {
+    if (!value) return NaN;
+    var parts = String(value).split(':');
+    if (parts.length < 2) return NaN;
+    return Number(parts[0]) * 60 + Number(parts[1]);
+  }
+
+  function minutesToTime(value) {
+    var minutes = ((Number(value) % 1440) + 1440) % 1440;
+    return String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+  }
+
+  function getAppointmentList() {
+    var state = readState();
+    var overrides = state.appointmentOverrides || {};
+    var records = Array.isArray(state.appointmentRecords) ? state.appointmentRecords : [];
+    var list = (window.MOCK.appointments || []).concat(records).map(function (appointment) {
+      return Object.assign({}, appointment, overrides[appointment.id] || {});
+    });
+    var counts = {};
+    list.forEach(function (appointment) {
+      counts[appointment.patient] = (counts[appointment.patient] || 0) + 1;
+    });
+    list.forEach(function (appointment) {
+      var override = overrides[appointment.id];
+      if (override && override.status) return;
+      if (counts[appointment.patient] === 1 && state.appointments && state.appointments[appointment.patient]) {
+        appointment.status = state.appointments[appointment.patient];
+      }
+    });
+    return list.sort(function (a, b) {
+      return String((a.date || '') + (a.start || '')).localeCompare(String((b.date || '') + (b.start || '')));
+    });
+  }
+
+  function appointmentOverlaps(a, b) {
+    if (!a || !b || a.date !== b.date) return false;
+    var aStart = toMinutes(a.start);
+    var aEnd = toMinutes(a.end);
+    var bStart = toMinutes(b.start);
+    var bEnd = toMinutes(b.end);
+    if ([aStart, aEnd, bStart, bEnd].some(function (v) { return isNaN(v); })) return false;
+    return aStart < bEnd && aEnd > bStart;
+  }
+
+  function blockingStatus(status) {
+    return ['取消', '改约', '爽约', '已完成'].indexOf(status) !== -1;
+  }
+
+  function findDoctorPatientConflict(data, ignoreId) {
+    var list = getAppointmentList();
+    for (var i = 0; i < list.length; i++) {
+      var appointment = list[i];
+      if (ignoreId && appointment.id === ignoreId) continue;
+      if (blockingStatus(appointment.status)) continue;
+      if (!appointmentOverlaps(appointment, data)) continue;
+      if (data.doctor && appointment.doctor === data.doctor) {
+        return { type: '医生', message: appointment.doctor + ' 在该时段已有预约，请调整时间。' };
+      }
+      if (data.patientId && appointment.patientId === data.patientId) {
+        return { type: '患者', message: '该患者在该时段已有预约。' };
+      }
+    }
+    return null;
+  }
+
+  function findChairConflict(data, ignoreId) {
+    var list = getAppointmentList();
+    for (var i = 0; i < list.length; i++) {
+      var appointment = list[i];
+      if (ignoreId && appointment.id === ignoreId) continue;
+      if (blockingStatus(appointment.status)) continue;
+      if (!appointmentOverlaps(appointment, data)) continue;
+      if (data.chair && appointment.chair === data.chair) {
+        return { type: '牙椅', message: data.chair + ' 在该时段已被占用，请调整时间或更换牙椅。' };
+      }
+    }
+    return null;
+  }
+
+  function findAvailableChair(data, ignoreId) {
+    for (var i = 1; i <= 6; i++) {
+      var candidate = Object.assign({}, data, { chair: i + '号牙椅' });
+      if (!findChairConflict(candidate, ignoreId)) return candidate.chair;
+    }
+    return '';
+  }
+
   function closedApproval(id) {
     var approvals = ClinicState.get('approvals', {});
     return !!(id && approvals[id] && CLOSED_APPROVAL.indexOf(approvals[id]) !== -1);
@@ -334,14 +583,447 @@
   function renderPatients() {
     var root = document.getElementById('patientSearchResults');
     if (!root) return;
-    root.innerHTML = window.MOCK.patients.map(function (p) {
+    root.innerHTML = getPatientList().map(function (p) {
       var search = p.name + ' ' + p.searchPhone + ' 病历号 ' + p.id + ' ' + p.tag;
-      return '<a class="list-item patient-result" href="patient.html" data-search="' + esc(search) + '">' +
+      var meta = [p.gender, p.age ? p.age + '岁' : '', p.phone, p.visit].filter(Boolean).join(' · ');
+      return '<a class="list-item patient-result" href="patient.html?id=' + encodeURIComponent(p.id) + '" data-search="' + esc(search) + '">' +
         '<span class="avatar-sm ' + esc(p.avatar) + '">' + esc(p.initial) + '</span>' +
         '<span class="list-main"><span class="list-title">' + esc(p.name) + '</span>' +
-        '<span class="list-desc">' + esc(p.gender) + ' · ' + esc(p.age) + '岁 · ' + esc(p.phone) + ' · ' + esc(p.visit) + '</span></span>' +
+        '<span class="list-desc">' + esc(meta) + '</span></span>' +
         '<span class="chip ' + esc(p.tagClass) + '"><span class="dot"></span>' + esc(p.tag) + '</span></a>';
     }).join('');
+  }
+
+  function renderAppointmentPatients() {
+    var select = document.getElementById('apptPatient');
+    if (!select) return;
+    var current = select.value;
+    var patients = getPatientList();
+    select.innerHTML = '<option value="">请选择患者</option>' +
+      patients.map(function (p) {
+        return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' · ' + esc(p.phone) + '</option>';
+      }).join('') +
+      '<option value="__new__">新患者（现场登记）</option>';
+    if (current === '__new__' || patients.some(function (p) { return p.id === current; })) {
+      select.value = current;
+    }
+  }
+
+  function renderPatientProfile() {
+    var nameEl = document.getElementById('patientHeaderName');
+    if (!nameEl) return;
+    var params = new URLSearchParams(window.location.search);
+    var id = params.get('id');
+    var patients = getPatientList();
+    var patient = (id && patients.filter(function (p) { return p.id === id; })[0]) || patients[0];
+    if (!patient || patient.id === 'P20261218-001') return;
+    var avatar = document.getElementById('patientHeaderAvatar');
+    var meta = document.getElementById('patientHeaderMeta');
+    var consent = document.getElementById('patientHeaderConsent');
+    var visit = document.getElementById('patientHeaderVisit');
+    var viewRecord = document.getElementById('patientHeaderViewRecord');
+    var mergeButton = document.getElementById('patientMergeButton');
+    var notice = document.getElementById('patientProfileNotice');
+    var noticeText = document.getElementById('patientProfileNoticeText');
+    var tabs = document.getElementById('patientTabs');
+    var stack = document.getElementById('patientOverviewStack');
+    if (avatar) avatar.textContent = patient.initial || (patient.name || '患').slice(0, 1);
+    nameEl.innerHTML = esc(patient.name) +
+      ' <span class="chip ' + esc(patient.tagClass || 'info') + '" style="vertical-align:middle"><span class="dot"></span>' + esc(patient.tag || '患者') + '</span>';
+    if (meta) {
+      meta.textContent = [
+        patient.gender && patient.gender !== '未填' ? patient.gender : '',
+        patient.age ? patient.age + '岁' : '',
+        patient.phone,
+        '病历号 ' + patient.id
+      ].filter(Boolean).join(' · ');
+    }
+    if (consent) consent.style.display = 'none';
+    if (visit) visit.innerHTML = '<span class="dot"></span>' + esc(patient.visit || '演示档案');
+    if (viewRecord) viewRecord.style.display = 'none';
+    if (mergeButton) mergeButton.style.display = 'none';
+    if (notice) notice.style.display = '';
+    if (noticeText) {
+      noticeText.textContent = '当前为演示档案，仅展示已完成的基础信息；临床病历、收费与随访记录将在业务产生后展示。';
+    }
+    if (tabs) tabs.style.display = 'none';
+    if (stack) stack.style.display = 'none';
+    document.querySelectorAll('.tab-panel').forEach(function (panel) {
+      panel.classList.toggle('active', panel.id === 'tab-basic');
+    });
+    var setValue = function (fieldId, value) {
+      var field = document.getElementById(fieldId);
+      if (field) field.value = value || '';
+    };
+    setValue('patientFormName', patient.name);
+    setValue('patientFormPhone', patient.phone);
+    setValue('patientFormIdNumber', patient.idNumber || '');
+    setValue('patientFormBirthday', patient.birthday || '');
+    setValue('patientFormAddress', patient.address || '');
+    setValue('patientFormEmergency', patient.emergency || '');
+    setValue('patientFormGuardian', patient.guardian || '');
+    setValue('patientFormCommunication', patient.communication || '');
+    var gender = document.getElementById('patientFormGender');
+    if (gender) {
+      gender.value = patient.gender || '';
+      if (gender.value !== (patient.gender || '')) gender.selectedIndex = -1;
+    }
+    var doctor = document.getElementById('patientFormDoctor');
+    if (doctor) {
+      doctor.value = patient.doctor || '';
+      if (doctor.value !== (patient.doctor || '')) doctor.selectedIndex = -1;
+    }
+  }
+
+  function appointmentStatusTone(status) {
+    if (status === '待确认') return 'warning';
+    if (status === '已确认') return 'info';
+    if (status === '已签到' || status === '已完成' || status === '已到诊') return 'success';
+    if (status === '候诊' || status === '就诊中') return 'primary';
+    if (status === '爽约') return 'danger';
+    return 'neutral';
+  }
+
+  function renderAppointments() {
+    var root = document.getElementById('appointmentTableBody');
+    if (!root) return;
+    var dateFilter = document.getElementById('apptFilterDate');
+    var doctorFilter = document.getElementById('apptFilterDoctor');
+    var statusFilter = document.getElementById('apptFilterStatus');
+    var filterDate = dateFilter ? dateFilter.value : '';
+    var filterDoctor = doctorFilter ? doctorFilter.value : '';
+    var filterStatus = statusFilter ? statusFilter.value : '';
+    var list = getAppointmentList().filter(function (appointment) {
+      if (filterDate && appointment.date !== filterDate) return false;
+      if (filterDoctor && appointment.doctor !== filterDoctor) return false;
+      if (filterStatus && appointment.status !== filterStatus) return false;
+      return true;
+    });
+    if (!list.length) {
+      root.innerHTML = '<tr><td colspan="5" class="muted">当前筛选条件下没有预约。</td></tr>';
+      return;
+    }
+    var patients = {};
+    getPatientList().forEach(function (patient) { patients[patient.id] = patient; });
+    var finalStatuses = ['已完成', '爽约', '取消', '改约'];
+    root.innerHTML = list.map(function (appointment) {
+      var patient = patients[appointment.patientId];
+      var patientName = patient ? patient.name : (appointment.patient || '未命名患者');
+      var patientMeta = patient
+        ? [patient.gender, patient.age ? patient.age + '岁' : '', patient.phone].filter(Boolean).join(' · ')
+        : '';
+      var initial = patient ? patient.initial : patientName.slice(0, 1);
+      var avatar = patient && patient.avatar ? patient.avatar : '';
+      var patientCell = patient
+        ? '<a class="patient-cell" href="patient.html?id=' + encodeURIComponent(patient.id) + '"><span class="avatar-sm ' + esc(avatar) + '">' + esc(initial) + '</span><span><span class="cell-main">' + esc(patientName) + '</span><span class="cell-sub">' + esc(patientMeta) + '</span></span></a>'
+        : '<span class="patient-cell"><span class="avatar-sm">' + esc(initial) + '</span><span><span class="cell-main">' + esc(patientName) + '</span><span class="cell-sub">' + esc(patientMeta) + '</span></span></span>';
+      var actions = [];
+      if (appointment.status === '待确认') {
+        actions.push('<button class="btn small" type="button" onclick="confirmAppointment(this)">确认</button>');
+      } else if (appointment.status === '已确认') {
+        actions.push('<button class="btn small" type="button" onclick="checkIn(this)">签到</button>');
+      } else if (appointment.status === '候诊' || appointment.status === '已签到') {
+        actions.push('<button class="btn small secondary" type="button" onclick="callPatientRow(this)">叫号</button>');
+      }
+      if (finalStatuses.indexOf(appointment.status) === -1) {
+        actions.push('<button class="btn small ghost" type="button" onclick="openRescheduleAppointment(\'' + esc(appointment.id) + '\')">改约</button>');
+        actions.push('<button class="btn small ghost" type="button" onclick="cancelAppointment(\'' + esc(appointment.id) + '\')">取消</button>');
+      }
+      if (!actions.length) actions.push('<span class="muted">—</span>');
+      return '<tr data-appointment-id="' + esc(appointment.id) + '">' +
+        '<td class="nowrap">' + esc(appointment.start || '') + '–' + esc(appointment.end || '') + '</td>' +
+        '<td>' + patientCell + '</td>' +
+        '<td>' + esc(appointment.doctor || '') + ' <span class="muted">/</span> ' + esc(appointment.chair || '') + '</td>' +
+        '<td><span class="chip ' + appointmentStatusTone(appointment.status) + '"><span class="dot"></span>' + esc(appointment.status || '待确认') + '</span></td>' +
+        '<td><div class="flex gap-8" style="flex-wrap:wrap">' + actions.join('') + '</div></td></tr>';
+    }).join('');
+  }
+
+  function applyAppointmentFilters() {
+    renderAppointments();
+    if (window.toast) window.toast('筛选条件已应用');
+  }
+
+  function resetAppointmentFilters() {
+    var dateFilter = document.getElementById('apptFilterDate');
+    var doctorFilter = document.getElementById('apptFilterDoctor');
+    var statusFilter = document.getElementById('apptFilterStatus');
+    if (dateFilter) dateFilter.value = '2026-12-18';
+    if (doctorFilter) doctorFilter.value = '';
+    if (statusFilter) statusFilter.value = '';
+    renderAppointments();
+    if (window.toast) window.toast('筛选条件已重置');
+  }
+
+  function openAppointmentForm(prefillName, appointment) {
+    var form = document.getElementById('appointmentForm');
+    if (!form) return;
+    var title = document.getElementById('appointmentModalTitle');
+    var editId = document.getElementById('apptEditId');
+    var patientSelect = document.getElementById('apptPatient');
+    form.reset();
+    renderAppointmentPatients();
+    if (title) title.textContent = appointment ? '改约预约' : '新建预约';
+    if (editId) editId.value = appointment ? appointment.id : '';
+    if (patientSelect) {
+      patientSelect.disabled = !!appointment;
+      patientSelect.value = '';
+    }
+    var doctor = document.getElementById('apptDoctor');
+    var chair = document.getElementById('apptChair');
+    var date = document.getElementById('apptDate');
+    var time = document.getElementById('apptTime');
+    var duration = document.getElementById('apptDuration');
+    var nurse = document.getElementById('apptNurse');
+    var treatment = document.getElementById('apptTreatment');
+    var newName = document.getElementById('apptNewName');
+    var newPhone = document.getElementById('apptNewPhone');
+    var newGuardian = document.getElementById('apptNewGuardian');
+    if (appointment) {
+      if (patientSelect) patientSelect.value = appointment.patientId || '';
+      if (doctor) doctor.value = appointment.doctor || '';
+      if (chair) chair.value = appointment.chair || '自动分配';
+      if (date) date.value = appointment.date || '';
+      if (time) time.value = appointment.start || '';
+      if (duration) {
+        var startMinutes = toMinutes(appointment.start);
+        var endMinutes = toMinutes(appointment.end);
+        var length = (!isNaN(startMinutes) && !isNaN(endMinutes)) ? endMinutes - startMinutes : 40;
+        duration.value = ['30', '40', '60'].indexOf(String(length)) !== -1 ? String(length) : '40';
+      }
+      if (nurse) nurse.value = appointment.nurse || '';
+      if (treatment) treatment.value = appointment.treatment || '';
+    } else {
+      if (doctor) doctor.value = '';
+      if (chair) chair.value = '自动分配';
+      var filterDate = document.getElementById('apptFilterDate');
+      if (date) date.value = (filterDate && filterDate.value) ? filterDate.value : '2026-12-18';
+      if (time) time.value = '16:30';
+      if (duration) duration.value = '40';
+      if (nurse) nurse.value = '';
+      if (treatment) treatment.value = '';
+      if (prefillName) {
+        var existing = getPatientList().filter(function (p) { return p.name === prefillName; })[0];
+        if (existing && patientSelect) {
+          patientSelect.value = existing.id;
+        } else if (patientSelect) {
+          patientSelect.value = '__new__';
+          if (newName) newName.value = prefillName;
+        }
+      }
+    }
+    toggleNewPatientFields();
+    if (window.openModal) window.openModal('appointmentModal');
+  }
+
+  function toggleNewPatientFields() {
+    var patientSelect = document.getElementById('apptPatient');
+    var wrapper = document.getElementById('newPatientFields');
+    if (!wrapper) return;
+    var show = !!(patientSelect && !patientSelect.disabled && patientSelect.value === '__new__');
+    wrapper.style.display = show ? '' : 'none';
+  }
+
+  function openRescheduleAppointment(id) {
+    var appointment = getAppointmentList().filter(function (item) { return item.id === id; })[0];
+    if (!appointment) {
+      if (window.toast) window.toast('未找到该预约');
+      return;
+    }
+    if (['已完成', '爽约', '取消', '改约'].indexOf(appointment.status) !== -1) {
+      if (window.toast) window.toast('该预约已结束，不能再改约');
+      return;
+    }
+    openAppointmentForm(null, appointment);
+  }
+
+  function cancelAppointment(id) {
+    var appointment = getAppointmentList().filter(function (item) { return item.id === id; })[0];
+    if (!appointment) {
+      if (window.toast) window.toast('未找到该预约');
+      return;
+    }
+    if (['已完成', '爽约', '取消', '改约'].indexOf(appointment.status) !== -1) {
+      if (window.toast) window.toast('该预约已结束');
+      return;
+    }
+    var doCancel = function () {
+      ClinicState.cancelAppointment(id, appointment.patient, '前台取消');
+      if (window.toast) window.toast('预约已取消');
+    };
+    if (window.showConfirm) {
+      window.showConfirm('取消预约', '将保留原记录并标记为取消。是否继续？', doCancel, '确认取消');
+    } else {
+      doCancel();
+    }
+  }
+
+  function markAppointment(btn, status) {
+    var row = btn && btn.closest ? btn.closest('tr') : null;
+    var id = row ? row.getAttribute('data-appointment-id') : '';
+    var appointment = getAppointmentList().filter(function (item) { return item.id === id; })[0];
+    if (!appointment) return;
+    ClinicState.setAppointmentStatus(id, appointment.patient, status);
+    if (window.toast) {
+      if (status === '已签到') window.toast(appointment.patient + ' 已签到，进入候诊');
+      else window.toast(appointment.patient + ' 的预约已确认（演示）');
+    }
+  }
+
+  function callPatientRow(btn) {
+    var row = btn && btn.closest ? btn.closest('tr') : null;
+    var id = row ? row.getAttribute('data-appointment-id') : '';
+    var appointment = getAppointmentList().filter(function (item) { return item.id === id; })[0];
+    if (!appointment) return;
+    if (window.toast) window.toast('请 ' + appointment.patient + ' 到 ' + appointment.chair + ' 就诊');
+  }
+
+  function handleAppointmentSubmit(event) {
+    event.preventDefault();
+    var editId = (document.getElementById('apptEditId') || {}).value || '';
+    var patientSelect = document.getElementById('apptPatient');
+    var patientId = patientSelect ? patientSelect.value : '';
+    var existingPatientId = patientId && patientId !== '__new__' ? patientId : '';
+    var doctor = (document.getElementById('apptDoctor') || {}).value || '';
+    var chair = (document.getElementById('apptChair') || {}).value || '自动分配';
+    var date = (document.getElementById('apptDate') || {}).value || '';
+    var start = (document.getElementById('apptTime') || {}).value || '';
+    var duration = Number((document.getElementById('apptDuration') || {}).value || 40);
+    var nurse = (document.getElementById('apptNurse') || {}).value || '';
+    var treatment = (document.getElementById('apptTreatment') || {}).value || '';
+    var newNameInput = document.getElementById('apptNewName');
+    var newPhoneInput = document.getElementById('apptNewPhone');
+    var newGuardianInput = document.getElementById('apptNewGuardian');
+    var newName = newNameInput ? newNameInput.value.trim() : '';
+    var newPhone = newPhoneInput ? newPhoneInput.value.replace(/\D/g, '') : '';
+    var newGuardian = newGuardianInput ? newGuardianInput.value.trim() : '';
+    var isNewPatient = patientSelect && patientSelect.value === '__new__' && !patientSelect.disabled;
+
+    if (!existingPatientId && !isNewPatient) {
+      if (window.toast) window.toast('请选择患者或填写新患者信息');
+      return;
+    }
+    if (isNewPatient) {
+      if (!newName) {
+        if (window.toast) window.toast('请输入新患者姓名');
+        return;
+      }
+      if (!/^[0-9+\-\s]{6,20}$/.test(newPhone)) {
+        if (window.toast) window.toast('请输入有效的新患者手机号');
+        return;
+      }
+    }
+    if (!doctor || !date || !start) {
+      if (window.toast) window.toast('请选择医生、日期和开始时间');
+      return;
+    }
+    var startMinutes = toMinutes(start);
+    if (isNaN(startMinutes) || duration <= 0 || startMinutes + duration >= 1440) {
+      if (window.toast) window.toast('开始时间或时长无效');
+      return;
+    }
+    var end = minutesToTime(startMinutes + duration);
+    var patientName = '';
+    if (existingPatientId) {
+      var selectedPatient = getPatientList().filter(function (p) { return p.id === existingPatientId; })[0];
+      if (!selectedPatient) {
+        if (window.toast) window.toast('请选择有效患者');
+        return;
+      }
+      patientName = selectedPatient.name;
+    } else {
+      patientName = newName;
+    }
+    var proposal = {
+      date: date, start: start, end: end, doctor: doctor, nurse: nurse,
+      chair: chair === '自动分配' ? '' : chair, treatment: treatment,
+      patient: patientName, patientId: existingPatientId
+    };
+    var conflict = findDoctorPatientConflict(proposal, editId);
+    if (conflict) {
+      if (window.toast) window.toast(conflict.message);
+      return;
+    }
+    if (chair === '自动分配') {
+      var assignedChair = findAvailableChair(proposal, editId);
+      if (!assignedChair) {
+        if (window.toast) window.toast('该时段没有可用牙椅，请调整时间。');
+        return;
+      }
+      proposal.chair = assignedChair;
+    } else {
+      var chairConflict = findChairConflict(proposal, editId);
+      if (chairConflict) {
+        if (window.toast) window.toast(chairConflict.message);
+        return;
+      }
+    }
+    var patient = null;
+    if (isNewPatient) {
+      patient = ClinicState.addPatient({
+        name: newName,
+        phoneRaw: newPhone,
+        guardian: newGuardian,
+        visit: '新建预约 · 待就诊'
+      });
+      proposal.patientId = patient.id;
+      proposal.patient = patient.name;
+    }
+    if (editId) {
+      ClinicState.rescheduleAppointment(editId, proposal);
+      if (window.toast) window.toast('预约已改约，原记录已保留');
+    } else {
+      ClinicState.createAppointment(proposal);
+      if (window.toast) window.toast('预约已创建（演示）· 已校验医生/牙椅/时段');
+    }
+    var filterDate = document.getElementById('apptFilterDate');
+    var filterDoctor = document.getElementById('apptFilterDoctor');
+    var filterStatus = document.getElementById('apptFilterStatus');
+    if (filterDate) filterDate.value = date;
+    if (filterDoctor) filterDoctor.value = '';
+    if (filterStatus) filterStatus.value = '';
+    renderAll();
+    if (window.closeModal) window.closeModal('appointmentModal');
+  }
+
+  function handlePatientSubmit(event) {
+    event.preventDefault();
+    var name = ((document.getElementById('patientFormName') || {}).value || '').trim();
+    var phone = ((document.getElementById('patientFormPhone') || {}).value || '').replace(/\D/g, '');
+    if (!name) {
+      if (window.toast) window.toast('请输入患者姓名');
+      return;
+    }
+    if (!/^[0-9+\-\s]{6,20}$/.test(phone)) {
+      if (window.toast) window.toast('请输入有效手机号');
+      return;
+    }
+    var birthday = (document.getElementById('patientFormBirthday') || {}).value || '';
+    var guardian = ((document.getElementById('patientFormGuardian') || {}).value || '').trim();
+    var communication = (document.getElementById('patientFormCommunication') || {}).value || '';
+    ClinicState.addPatient({
+      name: name,
+      phoneRaw: phone,
+      birthday: birthday,
+      guardian: guardian,
+      communication: communication,
+      idNumber: ((document.getElementById('patientFormIdNumber') || {}).value || '').trim(),
+      visit: '新建档案 · 待就诊'
+    });
+    var form = document.getElementById('patientForm');
+    if (form) form.reset();
+    renderAll();
+    if (window.closeModal) window.closeModal('patientModal');
+    if (window.toast) window.toast('患者档案已保存（演示）· 可在患者检索与预约中选择');
+  }
+
+  function initAppointmentUi() {
+    var form = document.getElementById('appointmentForm');
+    if (form) form.addEventListener('submit', handleAppointmentSubmit);
+    var patientSelect = document.getElementById('apptPatient');
+    if (patientSelect) patientSelect.addEventListener('change', toggleNewPatientFields);
+    var patientForm = document.getElementById('patientForm');
+    if (patientForm) patientForm.addEventListener('submit', handlePatientSubmit);
   }
 
   function renderNotify() {
@@ -351,7 +1033,7 @@
     var appointments = ClinicState.get('appointments', {});
     var list = window.MOCK.messages.filter(function (m) {
       if (m.roles.indexOf(role) === -1) return false;
-      if (m.appointmentPatient && appointments[m.appointmentPatient] === '已签到') return false;
+      if (m.appointmentPatient && ['已签到', '候诊', '就诊中', '已完成', '爽约', '取消', '改约'].indexOf(appointments[m.appointmentPatient]) !== -1) return false;
       if (m.approvalId && closedApproval(m.approvalId)) return false;
       return true;
     });
@@ -581,6 +1263,9 @@
 
   function renderAll() {
     renderPatients();
+    renderPatientProfile();
+    renderAppointmentPatients();
+    renderAppointments();
     renderNotify();
     renderTodos();
     renderPrices();
@@ -594,8 +1279,24 @@
     renderAccounts();
   }
 
-  document.addEventListener('DOMContentLoaded', renderAll);
-  window.ClinicData = { refresh: renderAll };
+  document.addEventListener('DOMContentLoaded', function () {
+    renderAll();
+    initAppointmentUi();
+  });
+  window.ClinicData = {
+    refresh: renderAll,
+    markAppointment: markAppointment,
+    callPatientRow: callPatientRow,
+    openAppointmentForm: openAppointmentForm,
+    getAppointments: getAppointmentList,
+    getPatients: getPatientList
+  };
+  window.openAppointmentForm = openAppointmentForm;
+  window.openRescheduleAppointment = openRescheduleAppointment;
+  window.cancelAppointment = cancelAppointment;
+  window.callPatientRow = callPatientRow;
+  window.applyAppointmentFilters = applyAppointmentFilters;
+  window.resetAppointmentFilters = resetAppointmentFilters;
   window.resetDemoData = function () {
     if (window.ClinicState) window.ClinicState.reset();
     if (window.ClinicData) window.ClinicData.refresh();

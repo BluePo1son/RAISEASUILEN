@@ -583,22 +583,29 @@ body[data-state="loading"] .state-panel{display:block}
 
   <div class="modal-backdrop" id="appointmentModal">
   <div class="modal">
-    <div class="modal-head"><div class="modal-title">新建预约</div><button class="modal-close" type="button" data-close-modal="appointmentModal">×</button></div>
-    <form id="appointmentForm">
-      <div class="modal-body">
-        <div class="form-grid">
-          <div class="field"><label>患者 <span class="required">*</span></label><select class="select" id="apptPatient"><option>林芳</option><option>周明</option><option>陈小雨</option><option>吴阿姨</option><option>何先生（候补）</option></select></div>
-          <div class="field"><label>医生 <span class="required">*</span></label><select class="select"><option>张医生</option><option>李医生</option><option>王医生</option></select></div>
-          <div class="field"><label>牙椅</label><select class="select"><option>自动分配</option><option>1号牙椅</option><option>2号牙椅</option><option>3号牙椅</option><option>4号牙椅</option><option>5号牙椅</option></select></div>
-          <div class="field"><label>日期 <span class="required">*</span></label><input class="input" type="date" value="2026-12-18"></div>
-          <div class="field"><label>时间 <span class="required">*</span></label><input class="input" type="time" value="16:30"></div>
-          <div class="field"><label>备注</label><input class="input" placeholder="如：初诊、复诊、儿童牙科"></div>
-        </div>
-        <div class="banner mt-12"><span class="banner-icon">i</span><span>保存前将校验医生、牙椅和时段冲突；如冲突，可调整时段或加入候补。</span></div>
-      </div>
-      <div class="modal-foot"><button class="btn" type="button" data-close-modal="appointmentModal">取消</button><button class="btn primary" type="submit">保存预约</button></div>
-    </form>
+    <div class="modal-head"><div class="modal-title" id="appointmentModalTitle">新建预约</div><button class="modal-close" type="button" data-close-modal="appointmentModal">×</button></div>
+    <form id="appointmentForm" autocomplete="off">
+  <input type="hidden" id="apptEditId" value="">
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="field"><label>患者 <span class="required">*</span></label><select class="select" id="apptPatient"><option value="">请选择患者</option></select></div>
+      <div class="field"><label>医生 <span class="required">*</span></label><select class="select" id="apptDoctor"><option value="">请选择医生</option><option>张医生</option><option>李医生</option><option>王医生</option></select></div>
+      <div class="field"><label>牙椅</label><select class="select" id="apptChair"><option value="自动分配">自动分配</option><option>1号牙椅</option><option>2号牙椅</option><option>3号牙椅</option><option>4号牙椅</option><option>5号牙椅</option><option>6号牙椅</option></select></div>
+      <div class="field"><label>日期 <span class="required">*</span></label><input class="input" type="date" id="apptDate" value="2026-12-18"></div>
+      <div class="field"><label>开始时间 <span class="required">*</span></label><input class="input" type="time" id="apptTime" value="16:30"></div>
+      <div class="field"><label>时长</label><select class="select" id="apptDuration"><option value="30">30 分钟</option><option value="40" selected>40 分钟</option><option value="60">60 分钟</option></select></div>
+      <div class="field"><label>配台护士</label><select class="select" id="apptNurse"><option value="">无需配台</option><option>陈护士</option><option>赵护士</option></select></div>
+      <div class="field full"><label>诊疗项目 / 备注</label><input class="input" id="apptTreatment" placeholder="如：初诊、复诊、儿童牙科"></div>
+    </div>
+    <div class="form-grid mt-12" id="newPatientFields" style="display:none">
+      <div class="field"><label>新患者姓名 <span class="required">*</span></label><input class="input" id="apptNewName" placeholder="请输入姓名"></div>
+      <div class="field"><label>手机 <span class="required">*</span></label><input class="input" id="apptNewPhone" placeholder="手机号"></div>
+      <div class="field"><label>监护人</label><input class="input" id="apptNewGuardian" placeholder="未成年人填写"></div>
+    </div>
+    <div class="banner mt-12"><span class="banner-icon">i</span><span>保存前将校验医生、患者和牙椅时段冲突；如冲突，请调整时段或更换牙椅。</span></div>
   </div>
+  <div class="modal-foot"><button class="btn" type="button" data-close-modal="appointmentModal">取消</button><button class="btn primary" type="submit">保存预约</button></div>
+</form></div>
 </div>
 
 <div class="modal-backdrop" id="patientModal">
@@ -607,14 +614,14 @@ body[data-state="loading"] .state-panel{display:block}
     <form id="patientForm">
       <div class="modal-body">
         <div class="form-grid">
-          <div class="field"><label>姓名 <span class="required">*</span></label><input class="input" placeholder="请输入姓名"></div>
-          <div class="field"><label>手机 <span class="required">*</span></label><input class="input" placeholder="11 位手机号"></div>
-          <div class="field"><label>证件号</label><input class="input" placeholder="身份证/其他证件"></div>
-          <div class="field"><label>出生日期</label><input class="input" type="date"></div>
-          <div class="field"><label>监护人</label><input class="input" placeholder="未成年人填写"></div>
-          <div class="field"><label>沟通偏好</label><select class="select"><option>电话</option><option>短信</option><option>微信</option></select></div>
+          <div class="field"><label>姓名 <span class="required">*</span></label><input class="input" placeholder="请输入姓名" id="patientFormName"></div>
+          <div class="field"><label>手机 <span class="required">*</span></label><input class="input" placeholder="11 位手机号" id="patientFormPhone"></div>
+          <div class="field"><label>证件号</label><input class="input" placeholder="身份证/其他证件" id="patientFormIdNumber"></div>
+          <div class="field"><label>出生日期</label><input class="input" type="date" id="patientFormBirthday"></div>
+          <div class="field"><label>监护人</label><input class="input" placeholder="未成年人填写" id="patientFormGuardian"></div>
+          <div class="field"><label>沟通偏好</label><select class="select" id="patientFormCommunication"><option>电话</option><option>短信</option><option>微信</option></select></div>
         </div>
-        <div class="banner warning mt-12"><span class="banner-icon">!</span><span><b>查重提示：</b>发现相似档案“林芳（138****1234）”。请先确认是否同一患者；如非同一人可继续新建，或前往患者档案发起合并。</span></div>
+        <div class="banner warning mt-12"><span class="banner-icon">!</span><span>查重提示：保存前将按姓名与手机号查重；如疑似重复，请确认是否同一患者或发起合并。</span></div>
       </div>
       <div class="modal-foot"><button class="btn" type="button" data-close-modal="patientModal">取消</button><button class="btn primary" type="submit">保存档案</button></div>
     </form>
@@ -893,27 +900,18 @@ body[data-state="loading"] .state-panel{display:block}
 </script>
 <script>
 function checkIn(btn, name){
-  const row = btn.closest('tr');
-  const chip = row ? row.querySelector('.chip') : null;
-  if(chip){ chip.className = 'chip success'; chip.innerHTML = '<span class="dot"></span>已签到'; }
-  if(btn){ btn.disabled = true; btn.textContent = '已签到'; }
-  toast(name + ' 已签到，进入候诊');
+  if(window.ClinicData && ClinicData.markAppointment) return ClinicData.markAppointment(btn, '已签到');
+  toast((name || '患者') + ' 已签到，进入候诊');
 }
 function callPatient(name, chair){
   toast('请 ' + name + ' 到 ' + chair + ' 就诊');
 }
 function confirmAppointment(btn, name){
-  const row = btn.closest('tr');
-  const chip = row ? row.querySelector('.chip') : null;
-  if(chip){ chip.className = 'chip info'; chip.innerHTML = '<span class="dot"></span>已确认'; }
-  if(btn){ btn.disabled = true; btn.textContent = '已确认'; }
-  toast(name + ' 的预约已确认（演示）');
+  if(window.ClinicData && ClinicData.markAppointment) return ClinicData.markAppointment(btn, '已确认');
+  toast((name || '患者') + ' 的预约已确认（演示）');
 }
 function prefillAppointment(name){
-  const select = document.getElementById('apptPatient');
-  if(select){
-    Array.from(select.options).forEach(function(opt){ if(opt.text.indexOf(name) === 0) select.value = opt.value; });
-  }
+  if(window.ClinicData && ClinicData.openAppointmentForm) return ClinicData.openAppointmentForm(name);
   openModal('appointmentModal');
 }
 function confirmPayment(){
@@ -937,27 +935,6 @@ function confirmPayment(){
   closeModal('paymentModal');
   toast('收款成功（演示）· 已记录日结流水');
 }
-document.getElementById('appointmentForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  const patient = (document.getElementById('apptPatient') || {}).value || '新患者';
-  if(window.ClinicState) ClinicState.setAppointment(patient, '待确认');
-  if(window.ClinicData) ClinicData.refresh();
-  closeModal('appointmentModal');
-  toast('预约已创建（演示）· 已校验医生/牙椅/时段');
-});
-document.getElementById('patientForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  const inputs = e.target.querySelectorAll('input');
-  const name = (inputs[0].value || '').trim() || '新患者';
-  if(window.ClinicState) ClinicState.setPatientRegistration(name, {
-    phone: (inputs[1] && inputs[1].value || '').trim(),
-    idNumber: (inputs[2] && inputs[2].value || '').trim(),
-    guardian: (inputs[4] && inputs[4].value || '').trim()
-  });
-  if(window.ClinicData) ClinicData.refresh();
-  closeModal('patientModal');
-  toast('患者档案已保存（演示）· 如为重复档案请发起合并');
-});
 
 </script>
 </body>
